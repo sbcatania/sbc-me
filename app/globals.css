@@ -129,6 +129,29 @@ body {
   opacity: 1;
 }
 
+/* Soft fade between the bio pages (/ and /projects). Next remounts the page on
+   client navigation, so this plays on each move without any routing code. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-enter {
+  animation: page-enter 280ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+}
+
 /* sbc.me/writing: posts mirrored from Substack (see docs/writing.md). Substack's
    HTML comes in as is, so these rules style its plain elements to match the bio. */
 .writing-body {
