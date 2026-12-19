@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Engagement } from "@/components/writing/Engagement";
 import { SUBSTACK_URL, formatDate, getPosts } from "@/lib/substack";
 
 export const metadata: Metadata = {
@@ -31,11 +30,7 @@ export default async function Writing() {
                 {post.title}
               </Link>
               {post.subtitle && <p className="text-muted-foreground">{post.subtitle}</p>}
-              <p className="text-xs text-muted-foreground">
-                {formatDate(post.date)}
-                {" \u00B7 "}
-                <Engagement likes={post.likes} comments={post.commentCount} />
-              </p>
+              <p className="text-xs text-muted-foreground">{formatDate(post.date)}</p>
             </li>
           ))}
         </ul>
@@ -43,7 +38,7 @@ export default async function Writing() {
           href="/"
           className="inline-block text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
-          ← Sam Catania
+          ← Home
         </Link>
       </div>
     </main>
