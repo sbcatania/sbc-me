@@ -82,7 +82,11 @@ function summarize(p: RawPost): PostSummary {
 
 let archive: Promise<RawPost[]> | null = null;
 function rawArchive(): Promise<RawPost[]> {
-  archive ??= fetchArchive() as Promise<RawPost[]>;
+  // TEMP diagnostic: does the Cloudflare build fail because Substack is unreachable?
+  archive ??= (fetchArchive() as Promise<RawPost[]>).catch((err) => {
+    console.error("SUBSTACK FETCH FAILED", err);
+    return [];
+  });
   return archive;
 }
 

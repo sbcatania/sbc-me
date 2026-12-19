@@ -7,7 +7,8 @@ import { type Comment, formatDate, getPost, getPosts } from "@/lib/substack";
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  return (await getPosts()).map((post) => ({ slug: post.slug }));
+  const posts = await getPosts();
+  return posts.length ? posts.map((post) => ({ slug: post.slug })) : [{ slug: "_" }];
 }
 
 type Props = { params: Promise<{ slug: string }> };
@@ -35,6 +36,7 @@ const quietLink = "text-muted-foreground hover:text-foreground transition-colors
 
 export default async function PostPage({ params }: Props) {
   const { slug } = await params;
+  if (slug === "_") return null;
   const post = await getPost(slug);
   return (
     <main className="bio-page flex min-h-screen justify-center px-6 py-24 font-mono bg-background text-foreground">
