@@ -4,6 +4,31 @@
 
 export const SUBSTACK_URL = "https://samcat.substack.com";
 
+// One request at a time, retried with backoff, so a build that renders many
+// pages at once doesn't trip Substack's rate limit.
+let queue = Promise.resolve();
+export function substackJson(url) {
+  const run = queue.then(() => fetchWithRetry(String(url)));
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function fetchWithRetry(url) {
+  let last = "";
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+    try {
+      const res = await fetch(url, { headers: { accept: "application/json" } });
+      if (res.ok) return await res.json();
+      last = `${res.status} ${res.statusText}`;
+      if (res.status !== 429 && res.status < 500) break;
+    } catch (err) {
+      last = String(err);
+    }
+  }
+  throw new Error(`Substack request failed (${last}): ${url}`);
+}
+
 // Every post in the archive, newest first. The archive API pages with a cursor
 // (it rejects offset) and leaves out post bodies.
 export async function fetchArchive(base = SUBSTACK_URL) {
@@ -14,9 +39,7 @@ export async function fetchArchive(base = SUBSTACK_URL) {
     url.searchParams.set("sort", "new");
     url.searchParams.set("limit", "12");
     if (cursor) url.searchParams.set("cursor", cursor);
-    const res = await fetch(url, { headers: { accept: "application/json", "user-agent": "sbc.me writing sync" } });
-    if (!res.ok) throw new Error(`Substack archive: ${res.status} for ${url}`);
-    const data = await res.json();
+    const data = await substackJson(url);
     posts.push(...(data.posts ?? []));
     cursor = data.nextCursor;
     if (!cursor) break;

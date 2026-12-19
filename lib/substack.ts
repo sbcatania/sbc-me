@@ -3,7 +3,7 @@
 // Worker's hourly check (worker/index.js) rebuilds the site when something
 // changes. See docs/writing.md.
 import { parse, type HTMLElement } from "node-html-parser";
-import { SUBSTACK_URL, fetchArchive, fingerprint } from "@/worker/substack.js";
+import { SUBSTACK_URL, fetchArchive, fingerprint, substackJson } from "@/worker/substack.js";
 
 export { SUBSTACK_URL };
 
@@ -63,10 +63,7 @@ type RawComment = {
 };
 
 async function getJson<T>(path: string): Promise<T> {
-  const url = new URL(path, SUBSTACK_URL);
-  const res = await fetch(url, { headers: { accept: "application/json", "user-agent": "sbc.me writing sync" } });
-  if (!res.ok) throw new Error(`Substack: ${res.status} for ${url}`);
-  return res.json() as Promise<T>;
+  return substackJson(new URL(path, SUBSTACK_URL)) as Promise<T>;
 }
 
 function summarize(p: RawPost): PostSummary {
