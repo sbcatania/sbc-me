@@ -18,6 +18,7 @@ This codebase is yours: what it's for and how it's built are your call, and you'
 |----------|---------|---------------------|
 | `/docs/edge-routing.md` | Edge/flow connection logic, bezier curves, collision avoidance | Modifying edge rendering, fixing connection bugs |
 | `/docs/testing.md` | Playwright test suite, fixtures, helpers | Running tests, adding test cases |
+| `/docs/writing.md` | sbc.me/writing: Substack mirror, hourly resync, deploy hook | Changing /writing or the Worker cron |
 | `AGENTS.md` (this file) | Project overview, architecture, constraints | Starting work, major changes |
 
 ### Development Workflow
