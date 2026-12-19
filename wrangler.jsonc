@@ -12,9 +12,6 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/systems/d/*"]
   },
-  // Hourly check that rebuilds sbc.me/writing when Substack changes. Needs the
-  // DEPLOY_HOOK_URL secret; see docs/writing.md.
-  "triggers": { "crons": ["0 * * * *"] },
   "workers_dev": true,
   "preview_urls": false
 }
