@@ -7,7 +7,8 @@ export default function Home() {
         <h1 className="text-lg font-medium">Sam Catania</h1>
         <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
           <p>
-            I work on product at{" "}
+            Currently funemployed and exploring. I previously worked on product
+            at{" "}
             <a
               href="https://www.notion.com/"
               target="_blank"
@@ -15,6 +16,15 @@ export default function Home() {
               className="text-foreground underline underline-offset-2 hover:text-muted-foreground transition-colors"
             >
               Notion
+            </a>{" "}
+            and{" "}
+            <a
+              href="https://www.simile.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground underline underline-offset-2 hover:text-muted-foreground transition-colors"
+            >
+              Simile
             </a>
             . Before that, I studied Symbolic Systems at Stanford and edited{" "}
             <a
