@@ -25,12 +25,19 @@ export default async function Writing() {
         </p>
         <ul className="space-y-5 text-sm leading-relaxed" data-testid="writing-list">
           {posts.map((post) => (
-            <li key={post.id}>
+            <li key={post.id} className="relative">
+              {/* Dates hang in the left margin on wider screens, so titles stay
+                  in line with the heading; on phones they sit above the title. */}
+              <time
+                dateTime={post.date}
+                className="block whitespace-nowrap text-xs tabular-nums text-muted-foreground sm:absolute sm:right-full sm:top-0 sm:mr-6 sm:text-right sm:leading-[1.4375rem]"
+              >
+                {formatDate(post.date)}
+              </time>
               <Link href={`/writing/${post.slug}`} className={linkClass}>
                 {post.title}
               </Link>
               {post.subtitle && <p className="text-muted-foreground">{post.subtitle}</p>}
-              <p className="text-xs text-muted-foreground">{formatDate(post.date)}</p>
             </li>
           ))}
         </ul>
