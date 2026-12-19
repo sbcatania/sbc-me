@@ -128,3 +128,61 @@ body {
 .node-handle.visible {
   opacity: 1;
 }
+
+/* sbc.me/writing: posts mirrored from Substack (see docs/writing.md). Substack's
+   HTML comes in as is, so these rules style its plain elements to match the bio. */
+.writing-body {
+  font-size: 0.875rem;
+  line-height: 1.75;
+  color: hsl(var(--foreground));
+}
+.writing-body > * + * { margin-top: 1.25em; }
+.writing-body h1, .writing-body h2, .writing-body h3, .writing-body h4 {
+  font-weight: 500;
+  line-height: 1.4;
+  margin-top: 2em;
+}
+.writing-body h1, .writing-body h2 { font-size: 1rem; }
+.writing-body h3, .writing-body h4 { font-size: 0.875rem; }
+.writing-body a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 150ms;
+}
+.writing-body a:hover { color: hsl(var(--muted-foreground)); }
+.writing-body strong { font-weight: 600; }
+.writing-body ul, .writing-body ol { padding-left: 1.25em; }
+.writing-body ul { list-style: disc; }
+.writing-body ol { list-style: decimal; }
+.writing-body li + li { margin-top: 0.4em; }
+.writing-body li > p { margin: 0; }
+.writing-body li::marker { color: hsl(var(--muted-foreground)); }
+.writing-body blockquote, .writing-body .pullquote {
+  border-left: 1px solid hsl(var(--border));
+  padding-left: 1em;
+  color: hsl(var(--muted-foreground));
+}
+.writing-body hr { border: 0; border-top: 1px solid hsl(var(--border)); margin: 2em 0; }
+.writing-body figure { margin: 2em 0; }
+.writing-body figure a { text-decoration: none; }
+.writing-body img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.writing-body figcaption {
+  margin-top: 0.5em;
+  font-size: 0.75rem;
+  text-align: center;
+  color: hsl(var(--muted-foreground));
+}
+.writing-body code { font-size: 0.85em; background: hsl(var(--muted)); padding: 0.1em 0.3em; }
+.writing-body pre { overflow-x: auto; background: hsl(var(--muted)); padding: 1em; }
+.writing-body pre code { background: none; padding: 0; }
+.writing-body .footnote-anchor { font-size: 0.7em; vertical-align: super; text-decoration: none; margin-left: 0.1em; }
+.writing-body .footnote {
+  display: flex;
+  gap: 0.75em;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+.writing-body .footnote:first-of-type { border-top: 1px solid hsl(var(--border)); padding-top: 1.25em; }
+.writing-body .footnote-number { text-decoration: none; }
+.writing-body .footnote-content > * + * { margin-top: 0.5em; }
+.writing-body :target { scroll-margin-top: 2rem; }
