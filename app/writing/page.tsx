@@ -16,13 +16,6 @@ export default async function Writing() {
     <main className="bio-page flex min-h-screen justify-center px-6 py-24 font-mono bg-background text-foreground">
       <div className="w-full max-w-xl space-y-6">
         <h1 className="text-lg font-medium">Writing</h1>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Mirrored from{" "}
-          <a href={SUBSTACK_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-            my Substack
-          </a>
-          , where you can subscribe, like and comment.
-        </p>
         <ul className="space-y-5 text-sm leading-relaxed" data-testid="writing-list">
           {posts.map((post) => (
             <li key={post.id} className="relative">
@@ -37,7 +30,6 @@ export default async function Writing() {
               <Link href={`/writing/${post.slug}`} className={linkClass}>
                 {post.title}
               </Link>
-              {post.subtitle && <p className="text-muted-foreground">{post.subtitle}</p>}
             </li>
           ))}
         </ul>
@@ -47,6 +39,13 @@ export default async function Writing() {
         >
           ← Home
         </Link>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Mirrored from{" "}
+          <a href={SUBSTACK_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+            Substack
+          </a>
+          , where you can subscribe.
+        </p>
       </div>
     </main>
   );
