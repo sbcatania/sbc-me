@@ -1,0 +1,40 @@
+# Keeps sbc.me/writing in sync with Substack: every hour, rebuild the site if
+# Substack's posts, likes or comment counts changed. See docs/writing.md.
+name: Writing sync
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if nothing changed
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/writing-sync.yml
+      - scripts/writing-sync.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: writing-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # A push that changes this workflow or the script forces one rebuild, to
+      # prove the deploy hook works.
+      - run: node scripts/writing-sync.mjs ${{ (github.event_name == 'push' || inputs.force) && '--force' || '' }}
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}

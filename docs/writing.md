@@ -27,17 +27,21 @@ The site is a static export, so new posts and comments arrive with a rebuild.
 
 1. The build writes `/writing/sync.json` with a fingerprint of every post's id,
    title, subtitle, like count and comment count (`worker/substack.js`).
-2. The Worker's cron (`triggers.crons` in `wrangler.jsonc`, hourly) recomputes the
-   fingerprint from Substack and compares it with the deployed `sync.json`.
-3. If they differ it POSTs to the `DEPLOY_HOOK_URL` secret, a Workers Builds deploy
-   hook for `main`, which rebuilds and deploys the site. No change, no build.
+2. Every hour, `.github/workflows/writing-sync.yml` runs `scripts/writing-sync.mjs`,
+   which recomputes the fingerprint from Substack and compares it with the live
+   `sync.json`.
+3. If they differ it POSTs to the `DEPLOY_HOOK_URL` repository secret, a Workers
+   Builds deploy hook for `main`, which rebuilds and deploys the site. No change,
+   no build.
 
-Setup (once): Cloudflare dashboard → Workers & Pages → sbc-me → Settings → Builds →
-Deploy Hooks → create one for `main`, then add its URL as a secret named
-`DEPLOY_HOOK_URL` (Settings → Variables and Secrets, or
-`npx wrangler secret put DEPLOY_HOOK_URL`). Without the secret the cron only logs
-and skips. Test locally with `npx wrangler dev --test-scheduled` and
-`curl -X POST "localhost:8787/cdn-cgi/local/explorer/api/local/scheduled?worker=sbc-me" -d '{"cron":"0 * * * *"}'`.
+Setup (done Dec 2026): Cloudflare dashboard → Workers & Pages → sbc-me → Settings →
+Builds → Deploy Hooks → a hook for `main`, saved in GitHub as the Actions secret
+`DEPLOY_HOOK_URL`. Run the workflow by hand from the Actions tab (tick "force" to
+rebuild even when nothing changed). A push to main that changes the workflow or the
+script also forces one rebuild, to check the hook still works.
+
+(This first ran as a Worker cron, but the hook URL ended up as a GitHub secret, and
+GitHub's scheduler keeps the check next to its logs.)
 
 Comment edits that don't change a count only show up at the next rebuild for
 some other reason.
