@@ -34,15 +34,23 @@ async function fetchWithRetry(url) {
 export async function fetchArchive(base = SUBSTACK_URL) {
   const posts = [];
   let cursor = null;
+  const seen = new Set();
   for (let page = 0; page < 50; page++) {
     const url = new URL("/api/v1/archive", base);
     url.searchParams.set("sort", "new");
     url.searchParams.set("limit", "12");
     if (cursor) url.searchParams.set("cursor", cursor);
     const data = await substackJson(url);
-    posts.push(...(data.posts ?? []));
-    cursor = data.nextCursor;
-    if (!cursor) break;
+    if (!data || !Array.isArray(data.posts)) throw new Error("Substack archive response is missing posts");
+    posts.push(...data.posts);
+    const next = data.nextCursor;
+    if (!next) break;
+    if (typeof next !== "string" && typeof next !== "number") throw new Error("Invalid Substack archive cursor");
+    cursor = String(next);
+    if (seen.has(cursor) || page === 49) {
+      throw new Error("Substack archive pagination incomplete");
+    }
+    seen.add(cursor);
   }
   return posts.filter((p) => p.audience === "everyone" && p.type === "newsletter");
 }

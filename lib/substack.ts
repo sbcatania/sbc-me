@@ -3,7 +3,9 @@
 // Worker's hourly check (worker/index.js) rebuilds the site when something
 // changes. See docs/writing.md.
 import { parse, type HTMLElement } from "node-html-parser";
-import { SUBSTACK_URL, fetchArchive, fingerprint, substackJson } from "@/worker/substack.js";
+import { readFileSync } from "node:fs";
+import { SUBSTACK_URL, fetchArchive, fingerprint, substackJson } from "../worker/substack.js";
+import { loadWritingSnapshot, validateSnapshot, type WritingSnapshot } from "./writing-snapshot.ts";
 
 export { SUBSTACK_URL };
 
@@ -80,33 +82,62 @@ function summarize(p: RawPost): PostSummary {
   };
 }
 
-let archive: Promise<RawPost[]> | null = null;
-function rawArchive(): Promise<RawPost[]> {
-  archive ??= fetchArchive() as Promise<RawPost[]>;
-  return archive;
+let snapshot: Promise<WritingSnapshot> | null = null;
+
+export async function fetchLiveSnapshot(): Promise<WritingSnapshot> {
+  const posts = await fetchArchive() as RawPost[];
+  // Never publish an unexpectedly empty/partial archive as a successful mirror.
+  if (!posts.length) throw new Error("Substack returned an empty public archive");
+  const observedAt = new Date().toISOString();
+  const slugs = new Set(posts.map((post) => post.slug));
+  const rendered: Post[] = [];
+  for (const post of posts) {
+    const raw = await getJson<RawPost>(`/api/v1/posts/${encodeURIComponent(post.slug)}`);
+    if (raw.id !== post.id || raw.slug !== post.slug || typeof raw.body_html !== "string") {
+      throw new Error(`Substack post response was incomplete: ${post.slug}`);
+    }
+    const result = await getJson<{ comments: RawComment[] }>(
+      `/api/v1/post/${raw.id}/comments?all_comments=true&sort=oldest_first`,
+    );
+    if (!Array.isArray(result.comments)) throw new Error(`Substack comments response was incomplete: ${post.slug}`);
+    // Use one archive observation for all metadata and the fingerprint. This
+    // keeps the poll and build consistent even if a count changes mid-build.
+    rendered.push({
+      ...summarize(post),
+      html: cleanBody(raw.body_html, raw.canonical_url, slugs),
+      comments: cleanComments(result.comments),
+    });
+  }
+  return { version: 1, syncedAt: observedAt, fingerprint: fingerprint(posts), posts: rendered };
+}
+
+// npm run build prepares one immutable input before Next starts its parallel
+// route generation. Dev can use the same file or fetch once per process.
+export function getWritingSnapshot(): Promise<WritingSnapshot> {
+  snapshot ??= (async () => {
+    try {
+      return validateSnapshot(JSON.parse(readFileSync(".writing-snapshot.json", "utf8")));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      const seed = JSON.parse(readFileSync("writing-cache/seed.json", "utf8"));
+      return loadWritingSnapshot(fetchLiveSnapshot, seed);
+    }
+  })();
+  return snapshot;
 }
 
 export async function getPosts(): Promise<PostSummary[]> {
-  return (await rawArchive()).map(summarize);
+  return (await getWritingSnapshot()).posts.map(({ html: _html, comments: _comments, ...summary }) => summary);
 }
 
 export async function getFingerprint(): Promise<string> {
-  return fingerprint(await rawArchive());
+  return (await getWritingSnapshot()).fingerprint;
 }
 
 export async function getPost(slug: string): Promise<Post> {
-  const [raw, slugs] = await Promise.all([
-    getJson<RawPost>(`/api/v1/posts/${encodeURIComponent(slug)}`),
-    rawArchive().then((posts) => new Set(posts.map((p) => p.slug))),
-  ]);
-  const { comments } = await getJson<{ comments: RawComment[] }>(
-    `/api/v1/post/${raw.id}/comments?all_comments=true&sort=oldest_first`,
-  );
-  return {
-    ...summarize(raw),
-    html: cleanBody(raw.body_html ?? "", raw.canonical_url, slugs),
-    comments: cleanComments(comments ?? []),
-  };
+  const post = (await getWritingSnapshot()).posts.find((p) => p.slug === slug);
+  if (!post) throw new Error(`Unknown writing slug: ${slug}`);
+  return post;
 }
 
 function cleanComments(raw: RawComment[]): Comment[] {

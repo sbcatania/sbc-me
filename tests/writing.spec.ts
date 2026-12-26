@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// sbc.me/writing mirrors Substack at build time, so these read live Substack
-// data and only check the shape of the pages, not specific posts.
+// Check the shape and consistency of writing pages, whether using a live or
+// previously verified snapshot.
 test.describe("writing", () => {
   test("lists Substack posts and links each to its own page", async ({ page }) => {
     await page.goto("/writing");
@@ -25,5 +25,23 @@ test.describe("writing", () => {
     await page.getByTestId("writing-list").getByRole("link").first().click();
     await expect(page.getByTestId("post-body").locator("form, .image-link-expand, source")).toHaveCount(0);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https:\/\/samcat\.substack\.com\/p\//);
+  });
+
+  test("public snapshot, fingerprint, and rendered index agree", async ({ page, request }) => {
+    const metaResponse = await request.get("/writing/sync.json");
+    const snapshotResponse = await request.get("/writing/snapshot.json");
+    expect(metaResponse.ok()).toBe(true);
+    expect(snapshotResponse.ok()).toBe(true);
+    const meta = await metaResponse.json();
+    const snapshot = await snapshotResponse.json();
+    expect(snapshot.fingerprint).toBe(meta.fingerprint);
+    expect(snapshot.syncedAt).toBe(meta.syncedAt);
+    expect(snapshot.posts.length).toBeGreaterThan(0);
+    await page.goto("/writing");
+    const links = page.getByTestId("writing-list").getByRole("link");
+    await expect(links).toHaveCount(snapshot.posts.length);
+    for (let i = 0; i < snapshot.posts.length; i++) {
+      await expect(links.nth(i)).toHaveAttribute("href", `/writing/${snapshot.posts[i].slug}`);
+    }
   });
 });

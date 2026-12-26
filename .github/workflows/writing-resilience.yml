@@ -1,0 +1,29 @@
+name: Writing snapshot checks
+
+on:
+  pull_request:
+    paths:
+      - "lib/substack.ts"
+      - "lib/writing-snapshot.ts"
+      - "worker/substack.js"
+      - "writing-cache/**"
+      - "scripts/prepare-writing.mjs"
+      - "app/writing/**"
+      - "tests/writing*"
+      - "package.json"
+      - ".github/workflows/writing-resilience.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:writing-snapshot
