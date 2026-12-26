@@ -77,3 +77,7 @@ The normal poll still checks Substack each hour, and the site always links to
 Substack for the canonical, current content and engagement. This does not
 pretend that new posts or comments can be fetched while the upstream denies
 access.
+
+The existing Workers Builds PR-preview command now requires a `previews` block
+in Wrangler; the empty block preserves the public site's existing preview
+workflow without adding production bindings or changing production routes.

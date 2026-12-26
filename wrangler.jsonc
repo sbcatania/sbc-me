@@ -13,5 +13,8 @@
     "run_worker_first": ["/systems/d/*"]
   },
   "workers_dev": true,
-  "preview_urls": false
+  "preview_urls": false,
+  // Required by the existing Workers Builds PR preview command (Wrangler 4.135+).
+  // This static site has no production data bindings to share with Previews.
+  "previews": {}
 }
