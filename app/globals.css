@@ -12,9 +12,12 @@
   --accent-foreground: 0 0% 9%;
 }
 
-/* Dark mode — scoped to bio page only */
+/* Dark mode — scoped to bio pages only. Applied to <html> too (via :has) so the
+   overscroll / rubber-band area matches the page instead of flashing white. */
 @media (prefers-color-scheme: dark) {
+  html:has(.bio-page),
   .bio-page {
+    color-scheme: dark;
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
     --border: 0 0% 14.9%;
@@ -29,6 +32,7 @@
   border-color: hsl(var(--border));
 }
 
+html,
 body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
